@@ -1,15 +1,13 @@
 # Compatible · 办公室版
 
-本仓库可独立部署，包含「第一关 · 办公室」和「第二关 · 进店实战」。全部素材使用相对路径，无需安装依赖或运行构建命令。
+[第一关 · 办公室](https://rayrayver29-hub.github.io/speakingdemo1222-1/)　｜　[第二关 · 进店实战](https://rayrayver29-hub.github.io/speakingdemo1222-1/#v2)
 
-## 发布到 GitHub Pages
+请在浏览器中打开上面的课程链接。课程使用模拟录音，不采集声音。
 
-1. 打开一个独立的空仓库，解压本包。将解压后的全部文件和文件夹拖入 GitHub 的上传页。确认 `index.html` 直接位于仓库根目录，保留原有目录结构和文件名大小写。
-2. 提交到 `main`。打开仓库 **Settings → Pages**，将 **Source** 设为 **Deploy from a branch**，选择 **main** 和 **/(root)**，点击 **Save**。
-3. 发布完成后，点击 **Visit site**。首页进入第一关，在站点地址末尾加上 `#v2` 可直达第二关，例如 `https://用户名.github.io/仓库名/#v2`。
+## 部署与维护
 
-## 素材与检查
+页面和素材使用相对路径。入口为根目录的 `index.html`，无需安装依赖。本地预览时，可在仓库根目录运行 `python3 -m http.server 8000`，打开 http://localhost:8000/ 。
 
-第一关使用根目录的 `office.mp4`、定格图和示范音频。第二关页面与素材在 `shop/`，其中 `shop/trip/` 包含办公室热身、传送门和进店实战视频。
+第一关使用根目录的 `office.part1.bin` 至 `office.part3.bin`、定格图和示范音频。第二关页面与素材在 `shop/`，其中 `shop/trip/` 包含办公室热身、传送门和进店实战视频。
 
-打开站点后，播放第一关，试用跳过和答题，再进入第二关检查热身与进店实战。开口题沿用模拟录音。建议通过 Pages 或本地 HTTP 服务预览，直接双击 HTML 可能限制媒体预加载。
+三个分片按数字顺序拼接为同一个 MP4，浏览器自动完成拼接，播放时共用一条时间轴。

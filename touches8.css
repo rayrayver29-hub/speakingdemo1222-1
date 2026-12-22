@@ -1,0 +1,30 @@
+/* Keep the interactive overlay registered to the original image in any viewport. */
+.film.t8scene :is(#digital,#note,#threeLines,#lesson,#transport,.tint,video){visibility:hidden!important}
+.film.t8scene #poster{object-fit:contain;object-position:50% 50%}
+.t8frame{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;container-type:inline-size}
+.t8screen{position:absolute;top:54%;width:31%;left:13.5%;color:white;text-align:center;font-size:3.5cqw;line-height:1.3;font-weight:550;white-space:nowrap}
+.t8screen+.t8screen{left:56%}
+.t8target{display:block;position:absolute;pointer-events:auto;color:var(--blue,#255ff1);background:transparent;border:0;border-radius:6cqw;touch-action:manipulation}
+.t8target:active{transform:none}
+.t8target:focus-visible{outline:2px solid #215afd;outline-offset:0}
+.t8target:disabled{opacity:1;pointer-events:none}
+.t8target .t8cord{position:absolute;top:91%;height:84%;left:-5%;width:85%}
+.t8target[data-i="1"] .t8cord{left:2%;width:83%}
+.t8dot{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:clamp(15px,5.1cqw,22px);aspect-ratio:1;border:clamp(2px,.8cqw,4px) solid white;border-radius:100%;background:currentColor;box-shadow:0 0 0 1.2cqw #ffffff5c,0 2px 7px #0719445c;pointer-events:none;transition:transform .15s}
+.t8dot::before{content:'';position:absolute;inset:-2cqw;border:1px solid #fff;border-radius:100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.t8target:not(.t8no,.t8yes) .t8dot::before{animation:t8wave 2.2s ease-out infinite}}
+@keyframes t8wave{0%{opacity:.9;transform:scale(.72)}80%,100%{opacity:0;transform:scale(1.45)}}
+@media(hover:hover){.t8target:hover .t8dot{transform:translate(-50%,-50%) scale(1.17)}}
+.t8target:active .t8dot{transform:translate(-50%,-50%) scale(.88)}
+.t8target:is(.t8yes,.t8no) .t8dot{font:700 clamp(14px,4.4cqw,18px)/1 Arial,sans-serif;width:clamp(24px,7.4cqw,32px);color:white;background:#068052;border-width:2px}
+.t8target.t8no .t8dot{background:#c0462b}
+.t8target:disabled:not(.t8yes) .t8dot,.t8target:is(.t8yes,.t8no) .t8dot::before{display:none}
+#panel.t8card{z-index:2;pointer-events:none;padding:3.3cqw 4.2cqw 3.7cqw;border-radius:5cqw;background:linear-gradient(140deg,#fffe,#f2f6ffd9);box-shadow:0 5px 24px #20295821,inset 0 1px 0 #fff8;bottom:calc(4cqw + env(safe-area-inset-bottom,0px));color:#263451}
+.t8head{display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:max(14px,3.6cqw);font-weight:600;color:#3b527b;line-height:1.35}
+.t8question{margin-top:1.8cqw;font-size:clamp(16px,4.65cqw,20px);font-weight:600;line-height:1.42;text-wrap:balance}
+.t8question b{display:inline-block;white-space:nowrap;color:#1d54e5;font-weight:700}
+#panel.t8card.t8retry :is(.t8head,.t8question){color:#ab391d}
+#panel.t8card.correct :is(.t8head,.t8question){color:#007844}
+#panel.t8card.t8compact{padding:8px 13px;bottom:2%}
+#panel.t8card.t8compact .t8head{font-size:13px}
+#panel.t8card.t8compact .t8question{font-size:15px;line-height:1.25;margin-top:3px}

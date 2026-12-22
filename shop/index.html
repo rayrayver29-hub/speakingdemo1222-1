@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
+<meta name="theme-color" content="#edf1f7"><title>Compatible · 第二关 · 进店实战</title><link rel="preload" as="image" href="trip/introCover.webp">
+<link rel="stylesheet" href="style.css?v=9.1"><link rel="stylesheet" href="trip.css?v=8.1">
+</head>
+<body>
+<aside id="rail">
+ <div class="mobile-head"><button data-do="leaveFocus" id="leave">退出专注</button><button data-do="close" class="circle" aria-label="关闭目录"><i data-ico="close"></i></button></div>
+ <div class="brand">SPEAKING CLASS<span>成人英语口语　/　Compatible</span></div>
+ <h1>逛逛数码店，<br>问清能不能用。</h1>
+ <div class="tabs"><a class="backOffice" href="../index.html"><svg width="22" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9H2m7-6-7 6 7 6"/></svg>第一关 · 办公室</a></div>
+ <button id="tripTab" data-do="level" data-i="2" aria-selected="false"><span>第二关</span>进店实战<svg width="23" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h19m-7-6 7 6-7 6"/></svg></button>
+ <nav id="items" aria-label="课程目录"></nav>
+ 
+ <div id="foot">
+  <b>体验说明</b>
+  <p id="instructions">轻点画面调出播放控制，左右方向键可快退或快进 5 秒。</p>
+  <p id="voiceHelp">看到蓝点，直接点选画面中的实物。开口题自动模拟录音，点结束视为答对。打开「现在不方便开口」可听读或填空。</p>
+  <div class="footActions"><button data-do="restart">重新体验</button><button data-do="focus" id="focusButton">专注模式</button></div>
+  <div id="mediaLabel"></div>
+ </div>
+</aside>
+<main>
+ <section class="player" id="stage" aria-label="口语课程视频">
+   <div id="meter" role="progressbar" aria-label="本关完成进度" aria-valuemin="0" aria-valuemax="100"><b></b></div>
+   <div class="film">
+    <div class="videoLayer">
+     <video preload="auto" playsinline webkit-playsinline id="v0" disablepictureinpicture></video>
+     <video preload="auto" playsinline webkit-playsinline id="v1" disablepictureinpicture></video>
+     <img id="poster" alt="本课老师"><div class="tint"></div>
+     <div id="threeLines" lang="en" hidden></div>
+    </div>
+    <div id="passage" aria-hidden="true"></div>
+    <div id="tap" data-do="surface"></div>
+    <div id="start" class="intro"></div>
+    <button data-do="menu" class="mobileMenu">课程目录</button>
+    <div id="lesson" hidden>
+     <div id="board"></div>
+     <div id="bar">
+      <time id="now">0:00</time><input id="slider" type="range" min="0" max="1" step="0.01" value="0" aria-label="视频播放进度"><time id="total">0:00</time>
+      <button id="speed" data-do="speed" type="button" aria-label="播放倍速 1x" aria-expanded="false" aria-controls="speeds">1x</button>
+      <div id="speeds" role="group" aria-label="选择播放倍速" hidden>
+       <button data-do="rate" data-rate="1" aria-pressed="true">1x</button>
+       <button data-do="rate" data-rate="1.25" aria-pressed="false">1.25x</button>
+       <button data-do="rate" data-rate="1.5" aria-pressed="false">1.5x</button>
+       <button data-do="rate" data-rate="2" aria-pressed="false">2x</button>
+      </div>
+      <button data-do="skip">跳过</button>
+     </div>
+    </div>
+    <div id="bufferState" role="status" hidden>正在加载视频…</div>
+    <div id="panel" hidden></div>
+    <div id="transport" hidden role="group" aria-label="视频播放控制">
+     <button data-do="back" aria-label="快退 5 秒" title="快退 5 秒（←）"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5v8h8M11 13a14 14 0 1 1-3.8 11"/></svg><span>5</span></button>
+     <button data-do="toggle" id="pause" aria-label="暂停"></button>
+     <button data-do="forward" aria-label="快进 5 秒" title="快进 5 秒（→）"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 5v8h-8M29 13a14 14 0 1 0 3.8 11"/></svg><span>5</span></button>
+    </div>
+    <div id="finish" class="intro" hidden></div>
+    <div id="tip" role="status" hidden></div>
+   </div>
+ </section>
+ <div class="previewLabel">成人英语口语 DEMO · <span id="label">第二关 · 进店实战</span></div>
+</main>
+
+<div id="shade" data-do="close" hidden></div>
+<script src="clips.js"></script><script src="app.js"></script><script src="trip.js"></script>
+</body></html>
