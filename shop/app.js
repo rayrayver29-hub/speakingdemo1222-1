@@ -124,10 +124,17 @@ function stop(keepCaption=false){
 }
 function setMovie(v,r,offset,url){
  if(v.dataset.key!==r.video||v.getAttribute('src')!==url||v.error){
-  v.dataset.key=r.video;v.src=url;v.load()
+  v.dataset.key=r.video;v.preload='auto';v.src=url;v.load()
  }
  v.defaultPlaybackRate=speed;v.playbackRate=speed;v.preservesPitch=true;
- if(v.ended||Math.abs(v.currentTime-r.start-offset)>.025)v.currentTime=r.start+offset
+ const target=r.start+offset;
+ // WebKit may discard a pre-metadata seek. Never apply an old seek after a jump.
+ const owner=token;
+ const seek=()=>{
+  if(owner===token&&v.dataset.key===r.video&&(v.ended||Math.abs(v.currentTime-target)>.025))v.currentTime=target
+ };
+ if(v.readyState>=1)seek();
+ else if(target>0)v.addEventListener('loadedmetadata',seek,{once:true})
 }
 function start(i=0,openControls=true){
  if(level===2){trip.start(i,openControls);return}
@@ -150,7 +157,7 @@ function goTo(p,offset,stay,openControls=false){
  if(!paused)loopID=requestAnimationFrame(tick)
 }
 function playVideo(){
- if(moviePending||sliding||paused)return;
+ if(sliding||paused)return;
  const v=vid(),t=token;
  if(phase==='play')watchProgress();
  v.play().catch(e=>{
@@ -175,7 +182,7 @@ function paint(){
  if(level===2){trip.draw(r,word);return}
 }
 function tick(){
- if(paused||sliding||moviePending)return;
+ if(paused||sliding)return;
  const r=page(),v=vid();if(!r)return;
  if(phase==='play'){
   if(r.video&&(v.seeking||v.readyState<2&&!v.ended)){loopID=requestAnimationFrame(tick);return}
@@ -197,12 +204,11 @@ function toggle(){
  if(phase==='intro'){start(0);return}
  if(phase!=='play'||sliding)return;
  if(paused&&restartMovie){
-  clipPool.forget(page().video);goTo(part,nowPos,false,true);return
+  delete vid().dataset.key;goTo(part,nowPos,false,true);return
  }
  paused=!paused;updateRail();controls();cancelAnimationFrame(loopID);
  if(level===2)trip.pause(paused);
  if(paused){hideBuffer();vid().pause();exampleAudio.pause()}
- else if(moviePending){showBufferSoon();return}
  else{
   voice.pause();resetClock();
   const r=page(),current=r.words.filter(w=>w.at<=nowPos).at(-1);

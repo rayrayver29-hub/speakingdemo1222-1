@@ -19,7 +19,7 @@ const entries=[
 const filmDuration=6003/30;
 selector.max=filmDuration;
 const skip=$('skip'),still=$('still');
-let pending=null,mouseOutside=false,touchMode=false,loadedBlob='',seekTimer=0;
+let pending=null,mouseOutside=false,touchMode=false,seekTimer=0;
 const position=()=>hold?+selector.value:pending?.time??v.currentTime;
 const wantsPlay=()=>pending?.resume??!v.paused;
 const questionAt=t=>returns.filter(end=>t>=end-.001).length;
@@ -314,39 +314,19 @@ function tick(){
  check(v.currentTime);
  if(phase==='play')animation=requestAnimationFrame(tick)
 }
-// All three files are byte ranges of one MP4. Use a single video timeline.
-const filmParts=[9000000,9000000,7987595];
-let preparingFilm=false;
-async function readPart(size,i){
- const path='office.part'+(i+1)+'.bin?v=14';
- for(let attempt=0;attempt<3;attempt++){
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),75000);
-  try{
-   const response=await fetch(path,{signal:controller.signal,cache:attempt?'reload':'default'});
-   if(!response.ok)throw Error(String(response.status));
-   const part=await response.blob();
-   if(part.size!==size)throw Error('Incomplete media');
-   return part
-  }catch(e){
-   if(attempt===2)throw e;
-   await new Promise(ok=>setTimeout(ok,400*(attempt+1)))
-  }finally{clearTimeout(timeout)}
+// Native playback starts as soon as the MP4 header and first frames arrive.
+// Only prefetch the next exercise's stills once playback has actually begun.
+const heldPictures=new Map();
+function prepareStill(){
+ const q=questions[index];
+ const names=[q?.hold,index===1?'back.jpg?v=5':index===7?'system-back.jpg':''];
+ for(const name of names){
+  if(!name||name==='word-hold.jpg'||heldPictures.has(name))continue;
+  const img=new Image();img.decoding='async';img.fetchPriority='low';
+  img.src=name;heldPictures.set(name,img)
  }
 }
-async function prepareFilm(){
- if(preparingFilm||loadedBlob)return;
- preparingFilm=true;
- try{
-  const bytes=new Blob(await Promise.all(filmParts.map(readPart)),{type:'video/mp4'});
-  if(await bytes.slice(4,8).text()!=='ftyp')throw Error('Invalid media');
-  loadedBlob=URL.createObjectURL(bytes);
-  v.src=loadedBlob
- }catch{err()}finally{preparingFilm=false}
-}
-window.addEventListener('pagehide',e=>{
- if(!e.persisted&&loadedBlob)URL.revokeObjectURL(loadedBlob)
-});
+v.addEventListener('playing',prepareStill);
 function play(){
  if(phase!=='play'||hold||suspended())return;
  if(pending){pending.resume=true;controlIcon();return}
@@ -392,20 +372,20 @@ function playFrom(t,stay=false){
  if(t===returns[1])sectionStill('back.jpg?v=5');
  if(t===returns[7])sectionStill('system-back.jpg');
  draw(t);controlIcon();
- stuck=setTimeout(()=>{if(pending&&phase==='play')$('bufferState').hidden=false},340);
- if(!loadedBlob)prepareFilm();else if(v.error)v.load();
+ stuck=setTimeout(()=>{if(phase==='play'&&(pending||(!v.paused&&v.readyState<3)))$('bufferState').hidden=false},340);
+ if(!v.getAttribute('src'))v.src=v.dataset.src;
+ else if(v.error)v.load();
+ if(t===0&&!stay&&!suspended()&&!v.seeking&&v.currentTime<.02){
+  pending=null;play();return
+ }
  settle()
 }
 function toggle(){
  if(phase!=='play'||hold)return;
- if(!loadedBlob&&!preparingFilm){
-  if(pending)pending.resume=true;
-  else pending={time:Math.max(0,+selector.value||0),resume:true,attempts:0};
-  $('bufferState').hidden=false;prepareFilm();controlIcon();controls();return
- }
+ if(v.error){playFrom(position());return}
  if(pending){
   pending.resume=!pending.resume;
-  if(pending.resume){pending.attempts=0;if(!loadedBlob)prepareFilm();else if(v.error)v.load();settle()}
+  if(pending.resume){pending.attempts=0;if(v.error)v.load();settle()}
  }else if(v.paused)play();else v.pause();
  controls()
 }
@@ -585,13 +565,9 @@ v.addEventListener('play',guardPlayback);
 v.addEventListener('playing',()=>{if(guardPlayback())tick()});
 v.addEventListener('ended',()=>{if(phase==='play'&&!hold&&!pending&&v.ended)finish()});
 function err(){
- if(loadedBlob&&v.src===loadedBlob){
-  URL.revokeObjectURL(loadedBlob);loadedBlob='';
-  if(pending)pending.attempts=0;
-  v.removeAttribute('src');v.load()
- }
  if(pending)pending.resume=false;
- $('bufferState').hidden=true;tip('视频未能载入，点播放重试');if(phase==='play')controls()
+ $('bufferState').hidden=true;
+ if(phase==='play'){tip('视频未能载入，点播放重试');controls()}
 }
 v.addEventListener('error',err);
-mode('intro');draw(0);controlIcon();if(!location.hash.startsWith('#v2'))prepareFilm()
+mode('intro');draw(0);controlIcon()

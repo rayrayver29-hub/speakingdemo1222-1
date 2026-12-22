@@ -96,7 +96,7 @@ const trip=(()=>{
   setShot(launch==='store'?'b4Cover':launch==='portal'?'portalCover':'introCover',-1);
   $('start').innerHTML='<div class="tripLead"><span>'+icon('pin')+(launch==='store'?'电子产品专卖店':'第二关 · 进店实战')+'</span><strong>'+(launch==='store'?'从挑一根数据线开始':'和老师一起逛数码店')+'</strong></div><button class="go" data-do="begin">'+(launch==='store'?'开始门店对话':launch==='portal'?'穿过传送门':'开始热身')+'</button>';
   updateRail();
-  if(index===0){warmStill(still('room'));warmMovie(scenes.hello.video)}
+  if(index===0)warmMovie(scenes.hello.video)
   else if(launch==='portal')warmMovie(scenes.portal.video)
   else warm(scenes.portal);
   if(window.speechSynthesis)window.speechSynthesis.getVoices()
@@ -120,7 +120,7 @@ const trip=(()=>{
  }
  function warm(r){
   const k=r.key;
-  if(k==='hello')warmMovie(models[0]);
+  if(k==='hello'){warmMovie(models[0]);warmStill(still('room'))}
   if(k==='read2'){warmStill(still('portalCover'));warmMovie(scenes.portal.video)}
   if(k==='read0'||k==='read1')warmMovie(models[r.i+1]);
   const next={portal:'arrival',arrival:'phoneOK',phoneOK:'tabletOK',tabletOK:'appOK'}[k];
@@ -196,7 +196,7 @@ const trip=(()=>{
  }
  function askCard(i,skipped=false){
   const scene=i<3?'video':'storeFilm';
-  const frozen=!skipped&&shot===scene&&vid().classList.contains('front')&&vid().readyState>=2&&!moviePending;
+  const frozen=!skipped&&shot===scene&&vid().classList.contains('front')&&vid().readyState>=2;
   stop();index=i;phase='ask';closing=false;draft='';
   if(frozen){
    vid().pause();vid().muted=true;setShot(scene,i);
